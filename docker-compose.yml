@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: inventory_db
+    restart: always
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+      POSTGRES_DB: inventory
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  soap_service:
+    build:
+      context: .
+      dockerfile: part2_soap/Dockerfile
+    container_name: inventory_soap
+    restart: always
+    ports:
+      - "8002:8000"
+    environment:
+      - DATABASE_URL=postgresql://inventory:inventory@db:5432/inventory
+    depends_on:
+      - db
+
+  rest_api:
+    build: ./part3_rest
+    container_name: inventory_rest
+    restart: always
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=postgresql://inventory:inventory@db:5432/inventory
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
