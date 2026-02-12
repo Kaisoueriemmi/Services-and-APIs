@@ -13,8 +13,6 @@ def test_create_product():
         "/products",
         json={"name": "Test Item", "quantity": 10, "price": 99.99},
     )
-    # Note: This might fail if DB isn't clean or available in test environment without mocking
-    # For a simple student lab, we assume docker environment is up
     assert response.status_code == 200
     data = response.json()
     assert data["name"] == "Test Item"
